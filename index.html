@@ -30,7 +30,7 @@ footer{background:#0b1028;color:#bfc9e5;text-align:center;padding:28px 0 20px}fo
  <div class="section-title"><small>المنتج المميز</small><h2>ابدأ تعلّمك مع فلاش ولاية علي</h2><p>محتوى تعليمي لأصحاب المتاجر والمشاريع الصغيرة.</p></div>
  <article class="product"><div class="visual"><img src="assets/flash-product.svg" alt="فلاش ولاية علي التعليمي بتصميم ثلاثي الأبعاد"></div><div class="details"><span class="pill">اختيارنا لك</span><h2>فلاش تعليم المتاجر وصناعة المحتوى</h2><p>دليلك العملي لتعلّم صناعة فيديوهات المنتجات وتصميم الصور وإنشاء المتاجر وتنظيم التسويق الرقمي.</p><ul class="features"><li>فيديوهات المنتجات بالذكاء الاصطناعي.</li><li>تصميم صور وإعلانات جذابة.</li><li>إنشاء متجر وإضافة المنتجات والصور.</li><li>ربط فيسبوك وإنستغرام وجدولة النشر.</li><li>التعرّف على النشر بالمجموعات وفق سياسات المنصة.</li></ul><a class="buy" target="_blank" rel="noopener" href="https://wa.me/9647773307755?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D9%81%D9%84%D8%A7%D8%B4%20%D8%AA%D8%B9%D9%84%D9%8A%D9%85%20%D8%A7%D9%84%D9%85%D8%AA%D8%A7%D8%AC%D8%B1%20%D9%88%D8%B5%D9%86%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%AD%D8%AA%D9%88%D9%89%20%D9%85%D9%86%20%D9%85%D8%AA%D8%AC%D8%B1%20%D9%88%D9%84%D8%A7%D9%8A%D8%A9%20%D8%B9%D9%84%D9%8A">اطلب عبر واتساب ←</a><div class="hint">يتم تأكيد السعر والتوفر وطريقة الاستلام عبر واتساب.</div></div></article>
  <div class="trust"><div><b>شرح واضح</b>مناسب للمبتدئين</div><div><b>تطبيق عملي</b>أمثلة لأصحاب المتاجر</div><div><b>طلب مباشر</b>تواصل عبر واتساب</div></div>
-</main>
+<section class="wrap" style="margin-top:38px"><div class="section-title"><small>من قاعدة البيانات</small><h2>منتجات المتجر</h2><p>تتحدث المنتجات تلقائياً عند إضافتها من لوحة الإدارة.</p></div><div id="liveProducts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px"><p>جارٍ تحميل المنتجات...</p></div></section></main>
 <footer><div class="wrap"><b>ولاية علي</b><div>متجر تعليمي لأصحاب المشاريع والمتاجر الرقمية</div><nav class="footer-nav"><a href="#product">المنتج</a><a href="admin.html" class="admin-link" title="دخول الإدارة" aria-label="دخول الإدارة">!</a></nav><small>© <span id="year"></span> ولاية علي</small></div></footer>
 <script>
 const slides=[...document.querySelectorAll('.slide')],dots=[...document.querySelectorAll('.dot')];let current=0,timer;
@@ -40,4 +40,22 @@ function restart(){clearInterval(timer);timer=setInterval(next,5000)}
 dots.forEach((d,i)=>d.addEventListener('click',()=>{show(i);restart()}));restart();
 document.getElementById('year').textContent=new Date().getFullYear();
 </script>
-</body></html>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, query, where, orderBy, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAEX8BjlYjsHOxDwD-Wu9qyFyIR3Wb6RxQ",
+  authDomain: "mtgr-24718.firebaseapp.com",
+  projectId: "mtgr-24718",
+  storageBucket: "mtgr-24718.firebasestorage.app",
+  messagingSenderId: "385919783070",
+  appId: "1:385919783070:web:64f2703ec8cc0fd1c5ab8f"
+};
+const app=initializeApp(firebaseConfig), db=getFirestore(app), root=document.getElementById("liveProducts");
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+onSnapshot(query(collection(db,"products"),where("active","==",true),orderBy("createdAt","desc")),snap=>{
+ if(snap.empty){root.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#68728e;background:white;padding:25px;border-radius:16px">لا توجد منتجات إضافية حالياً. المنتج التعليمي الأساسي متاح بالأعلى.</p>';return}
+ root.innerHTML=snap.docs.map(doc=>{const p=doc.data();return `<article style="background:white;border:1px solid #e5e9f2;border-radius:18px;padding:16px;box-shadow:0 12px 30px #1019360b"><img src="${safe(p.imageUrl||'assets/flash-product.svg')}" alt="${safe(p.name)}" style="width:100%;height:190px;object-fit:contain;border-radius:12px;background:#111936"><h3>${safe(p.name)}</h3><p style="color:#68728e">${safe(p.description||'')}</p><b>${safe(p.price||'يرجى الاستفسار')} د.ع</b><a href="https://wa.me/9647773307755?text=${encodeURIComponent('السلام عليكم، أريد طلب: '+p.name)}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#10a36b;color:white;padding:11px;border-radius:10px;margin-top:12px;font-weight:bold">اطلب عبر واتساب</a></article>`}).join("");
+},err=>{root.innerHTML='<p>تعذر تحميل المنتجات. تحقق من إعدادات قاعدة البيانات وقواعد الأمان.</p>';console.error(err)});
+document.querySelectorAll('a[href*="wa.me/9647773307755"]').forEach(a=>a.addEventListener('click',()=>{addDoc(collection(db,"orders"),{productName:"فلاش تعليم المتاجر وصناعة المحتوى",status:"pending",createdAt:serverTimestamp()}).catch(console.error)}));
+</script></body></html>
